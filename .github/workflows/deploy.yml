@@ -36,6 +36,7 @@ jobs:
         run: |
           mkdir -p web/assets
           cp -r assets/Background assets/MainCharacters assets/Terrain assets/Traps assets/images web/assets/
+          rm -f web/assets/images/*.mp3
 
       - name: Build Pygbag WebAssembly bundle
         run: python -m pygbag --build web
