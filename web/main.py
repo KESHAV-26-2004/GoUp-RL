@@ -1,29 +1,18 @@
+# /// script
+# dependencies = [
+#     "numpy",
+# ]
+# ///
 import asyncio
 import json
 import sys
+import traceback
 from os.path import join
 import pygame
-
-from dqn_inference import NumpyDQNPolicy
-import rl_env_stage_1
-import rl_env_stage_2
-import rl_env_stage_22
-import rl_env_stage_3
-import rl_env_stage_33
-import rl_env_stage_4
 
 
 WIDTH, HEIGHT = 1650, 950
 FPS = 60
-
-STAGE_CLASSES = {
-    "stage_1": rl_env_stage_1.GoUpEnv,
-    "stage_2": rl_env_stage_2.GoUpEnv,
-    "stage_22": rl_env_stage_22.GoUpEnv,
-    "stage_3": rl_env_stage_3.GoUpEnv,
-    "stage_33": rl_env_stage_33.GoUpEnv,
-    "stage_4": rl_env_stage_4.GoUpEnv,
-}
 
 CHARACTERS = ("NinjaFrog", "MaskDude", "PinkMan", "VirtualGuy")
 BACKGROUNDS = ("Blue", "Brown", "Gray", "Green", "Pink", "Purple", "Yellow")
@@ -33,6 +22,20 @@ MODEL_IDS = ("model_1", "model_2", "model_3", "model_4")
 class _NoopClock:
     def tick(self, *_args, **_kwargs):
         return 0
+
+
+def _draw_status_screen(screen, title, lines, bg=(15, 23, 42), fg=(226, 232, 240)):
+    screen.fill(bg)
+    font_big = pygame.font.SysFont("arial", 44, bold=True)
+    font_sm = pygame.font.SysFont("monospace", 22)
+    t_surf = font_big.render(title, True, (56, 189, 248))
+    screen.blit(t_surf, (60, 60))
+    y = 140
+    for line in lines[:24]:
+        s = font_sm.render(str(line)[:110], True, fg)
+        screen.blit(s, (60, y))
+        y += 30
+    pygame.display.update()
 
 
 def _get_js_bridge():
@@ -83,13 +86,32 @@ def _apply_visuals(env, char_name, bg_name, sprite_cache, bg_cache):
         env.bg_tiles = bg_tiles
 
 
-async def main():
+async def run_arena():
     pygame.init()
     pygame.display.set_caption("GO UP — RL Arena")
-    pygame.display.set_mode((WIDTH, HEIGHT))
+    screen = pygame.display.set_mode((WIDTH, HEIGHT))
     clock = pygame.time.Clock()
 
-    # Preload all 4 models, 4 characters, and 7 backgrounds once for 0ms switching
+    _draw_status_screen(screen, "GoUp-RL Arena", ["Loading models, stages, and sprites..."])
+    await asyncio.sleep(0)
+
+    from dqn_inference import NumpyDQNPolicy
+    import rl_env_stage_1
+    import rl_env_stage_2
+    import rl_env_stage_22
+    import rl_env_stage_3
+    import rl_env_stage_33
+    import rl_env_stage_4
+
+    stage_classes = {
+        "stage_1": rl_env_stage_1.GoUpEnv,
+        "stage_2": rl_env_stage_2.GoUpEnv,
+        "stage_22": rl_env_stage_22.GoUpEnv,
+        "stage_3": rl_env_stage_3.GoUpEnv,
+        "stage_33": rl_env_stage_33.GoUpEnv,
+        "stage_4": rl_env_stage_4.GoUpEnv,
+    }
+
     policies = {
         mid: NumpyDQNPolicy(f"models_json/{mid}.json")
         for mid in MODEL_IDS
@@ -120,10 +142,11 @@ async def main():
     current_bg = state["background"]
     last_reset_seq = state["reset_seq"]
 
-    env = STAGE_CLASSES[current_stage](render_mode="human")
+    env = stage_classes[current_stage](render_mode="human")
     env.clock = _NoopClock()
     obs = env.reset()
     _apply_visuals(env, current_char, current_bg, sprite_cache, bg_cache)
+    env._render()
 
     episode = 1
     done = False
@@ -143,7 +166,7 @@ async def main():
             model_id = "model_4"
 
         stage_id = desired.get("stage", "stage_22")
-        if stage_id not in STAGE_CLASSES:
+        if stage_id not in stage_classes:
             stage_id = "stage_22"
 
         char_name = desired.get("character", "NinjaFrog")
@@ -152,11 +175,10 @@ async def main():
         speed = 2 if int(desired.get("speed", 1)) >= 2 else 1
         reset_seq = int(desired.get("reset_seq", 0))
 
-        # Hot-swap environment stage if changed
         if stage_id != current_stage:
             env.close()
             current_stage = stage_id
-            env = STAGE_CLASSES[current_stage](render_mode="human")
+            env = stage_classes[current_stage](render_mode="human")
             env.clock = _NoopClock()
             obs = env.reset()
             _apply_visuals(env, char_name, bg_name, sprite_cache, bg_cache)
@@ -167,13 +189,11 @@ async def main():
             last_info = {}
             episode += 1
 
-        # Hot-swap character/background in 0ms without resetting episode
         if char_name != current_char or bg_name != current_bg:
             _apply_visuals(env, char_name, bg_name, sprite_cache, bg_cache)
             current_char = char_name
             current_bg = bg_name
 
-        # Manual restart requested
         if reset_seq != last_reset_seq:
             last_reset_seq = reset_seq
             obs = env.reset()
@@ -216,6 +236,21 @@ async def main():
 
         clock.tick(FPS)
         await asyncio.sleep(0)
+
+
+async def main():
+    try:
+        await run_arena()
+    except Exception as exc:
+        traceback.print_exc()
+        screen = pygame.display.get_surface()
+        if screen is None:
+            pygame.init()
+            screen = pygame.display.set_mode((WIDTH, HEIGHT))
+        lines = traceback.format_exc().splitlines()
+        while True:
+            _draw_status_screen(screen, f"Startup Error: {exc}", lines, bg=(40, 10, 15), fg=(254, 202, 202))
+            await asyncio.sleep(0.5)
 
 
 asyncio.run(main())
