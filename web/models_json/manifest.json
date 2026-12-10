@@ -1,0 +1,38 @@
+[
+  {
+    "id": "model_1",
+    "name": "Stage22-2175ep",
+    "meta": "2,175 ep \u2022 Stage 22 (800 max steps)",
+    "extra": {
+      "episode": 2175,
+      "best_eval_reward": 1024.0059999999983
+    }
+  },
+  {
+    "id": "model_2",
+    "name": "Stage22-2425ep-Old",
+    "meta": "2,425 ep \u2022 Stage 22 (800 max steps)",
+    "extra": {
+      "episode": 2425,
+      "best_eval_reward": 847.2449999999841
+    }
+  },
+  {
+    "id": "model_3",
+    "name": "Stage22-2425ep-SideFix",
+    "meta": "2,425 ep \u2022 Stage 22 (2,000 max steps)",
+    "extra": {
+      "episode": 2425,
+      "best_eval_reward": 1340.8369999999804
+    }
+  },
+  {
+    "id": "model_4",
+    "name": "Stage222-2700ep",
+    "meta": "2,700 ep \u2022 Stage 222 (10,000 max steps)",
+    "extra": {
+      "episode": 2645,
+      "best_eval_reward": 20833.520000000153
+    }
+  }
+]

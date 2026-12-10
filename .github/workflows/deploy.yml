@@ -1,0 +1,59 @@
+name: Deploy GoUp-RL Arena to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pygbag
+        run: pip install pygbag==0.9.2
+
+      - name: Stage assets for Pygbag
+        run: |
+          mkdir -p web/assets
+          cp -r assets/Background assets/MainCharacters assets/Terrain assets/Traps assets/images web/assets/
+
+      - name: Build Pygbag WebAssembly bundle
+        run: python -m pygbag --build web
+
+      - name: Assemble GitHub Pages site
+        run: |
+          mkdir -p dist_site/game
+          cp -r site/* dist_site/
+          cp -r web/build/web/* dist_site/game/
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist_site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

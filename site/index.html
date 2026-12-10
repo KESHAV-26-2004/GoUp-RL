@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GoUp-RL Arena — Live DQN Model Comparison</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #090d16;
+      color: #e2e8f0;
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+    .sidebar {
+      width: 350px;
+      min-width: 310px;
+      background: #0f172a;
+      border-right: 1px solid #1e293b;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .subtitle {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 3px;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .section-title .hint {
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+      color: #94a3b8;
+    }
+    .model-list { display: flex; flex-direction: column; gap: 8px; }
+    .model-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .model-card:hover { border-color: #6366f1; background: #233046; }
+    .model-card.active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+    .model-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .model-name { font-size: 13px; font-weight: 600; color: #f1f5f9; }
+    .model-meta { font-size: 11px; color: #94a3b8; }
+    .star-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .star-btn:hover { border-color: #facc15; color: #facc15; }
+    .star-btn.starred {
+      background: rgba(250, 204, 21, 0.15);
+      border-color: #facc15;
+      color: #facc15;
+    }
+    .star-btn:disabled { opacity: 0.6; cursor: wait; }
+    .pill-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .pill {
+      padding: 7px 6px;
+      border-radius: 8px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 500;
+      text-align: center;
+      cursor: pointer;
+    }
+    .pill:hover { border-color: #6366f1; }
+    .pill.active {
+      background: #4f46e5;
+      border-color: #6366f1;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .avatar-btn {
+      padding: 7px 4px;
+      border-radius: 10px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      font-size: 10px;
+      color: #cbd5e1;
+    }
+    .avatar-btn.active {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.12);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .avatar-dot {
+      width: 24px; height: 24px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+    }
+    .swatch-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .swatch.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px #38bdf8;
+      transform: scale(1.1);
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .ctrl-btn {
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ctrl-btn:hover { background: #334155; }
+    .ctrl-btn.active { border-color: #38bdf8; color: #38bdf8; }
+    .stats-box {
+      margin-top: auto;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #020617;
+      border: 1px solid #1e293b;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      text-align: center;
+      gap: 6px;
+    }
+    .stat-val { font-size: 15px; font-weight: 700; color: #38bdf8; }
+    .stat-lbl { font-size: 10px; color: #64748b; text-transform: uppercase; }
+
+    .viewport {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 10px;
+      background: #090d16;
+      min-width: 0;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      font-size: 13px;
+      gap: 12px;
+    }
+    .live-dot {
+      display: inline-block;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #22c55e;
+      margin-right: 8px;
+      box-shadow: 0 0 8px #22c55e;
+    }
+    .game-frame {
+      flex: 1;
+      width: 100%;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      background: #020617;
+    }
+    @media (max-width: 900px) {
+      body { flex-direction: column; height: auto; overflow: auto; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid #1e293b; }
+      .game-frame { min-height: 520px; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <h1>GoUp-RL Arena</h1>
+        <span class="badge">60 FPS WebAssembly</span>
+      </div>
+      <p class="subtitle">Switch models &amp; stages live. Star the best trained agent.</p>
+    </div>
+
+    <div>
+      <div class="section-title">
+        <span>AI Models</span>
+        <span class="hint" id="voteHint">1 star per person (switchable)</span>
+      </div>
+      <div class="model-list" id="modelList"></div>
+    </div>
+
+    <div>
+      <div class="section-title"><span>Environment</span></div>
+      <div class="pill-grid" id="stageGrid"></div>
+    </div>
+
+    <div>
+      <div class="section-title"><span>Avatar</span></div>
+      <div class="avatar-grid" id="avatarGrid"></div>
+    </div>
+
+    <div>
+      <div class="section-title"><span>Background</span></div>
+      <div class="swatch-row" id="bgSwatches"></div>
+    </div>
+
+    <div class="controls">
+      <button class="ctrl-btn" id="restartBtn">↻ Restart</button>
+      <button class="ctrl-btn" id="pauseBtn">⏸ Pause</button>
+      <button class="ctrl-btn" id="speedBtn">⚡ 1x</button>
+    </div>
+
+    <div class="stats-box">
+      <div><div class="stat-val" id="statPlatforms">0</div><div class="stat-lbl">Platforms</div></div>
+      <div><div class="stat-val" id="statReward">0.0</div><div class="stat-lbl">Reward</div></div>
+      <div><div class="stat-val" id="statSteps">0</div><div class="stat-lbl">Steps</div></div>
+    </div>
+  </aside>
+
+  <main class="viewport">
+    <div class="topbar">
+      <div>
+        <span class="live-dot"></span>
+        <strong id="liveModelLabel">Stage222-2645ep</strong> •
+        <span id="liveStageLabel">Stage 22</span>
+      </div>
+      <div id="syncStatus" style="color:#94a3b8; font-size:12px;">Syncing votes...</div>
+    </div>
+    <iframe class="game-frame" id="gameFrame" src="./game/index.html" allow="autoplay"></iframe>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://kiduupulvhhepbjsmcsx.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_T9l64ethbjRTmXH5gajnYw_5LsKH7Ae";
+
+    const MODELS = [
+      { id: "model_1", name: "Stage22-2175ep", meta: "2,175 ep • Stage 22 (800 steps)" },
+      { id: "model_2", name: "Stage22-2425ep-Old", meta: "2,425 ep • Stage 22 (800 steps)" },
+      { id: "model_3", name: "Stage22-2425ep-SideFix", meta: "2,425 ep • Stage 22 (2,000 steps)" },
+      { id: "model_4", name: "Stage222-2645ep", meta: "2,645 ep • Stage 222 (10,000 steps)" },
+    ];
+
+    const STAGES = [
+      { id: "stage_1", label: "Stage 1" },
+      { id: "stage_2", label: "Stage 2" },
+      { id: "stage_22", label: "Stage 22" },
+      { id: "stage_3", label: "Stage 3" },
+      { id: "stage_33", label: "Stage 33" },
+      { id: "stage_4", label: "Stage 4" },
+    ];
+
+    const AVATARS = [
+      { id: "NinjaFrog", label: "NinjaFrog", emoji: "🐸", bg: "#14532d" },
+      { id: "MaskDude", label: "MaskDude", emoji: "🎭", bg: "#78350f" },
+      { id: "PinkMan", label: "PinkMan", emoji: "🩷", bg: "#831843" },
+      { id: "VirtualGuy", label: "VirtualGuy", emoji: "🟦", bg: "#0c4a6e" },
+    ];
+
+    const BACKGROUNDS = [
+      { id: "Blue", color: "#3b82f6" },
+      { id: "Brown", color: "#92400e" },
+      { id: "Gray", color: "#64748b" },
+      { id: "Green", color: "#22c55e" },
+      { id: "Pink", color: "#ec4899" },
+      { id: "Purple", color: "#a855f7" },
+      { id: "Yellow", color: "#eab308" },
+    ];
+
+    // Shared bridge read by Pygbag python loop
+    window.GOUP_STATE = {
+      model: "model_4",
+      stage: "stage_22",
+      character: "NinjaFrog",
+      background: "Brown",
+      paused: false,
+      speed: 1,
+      reset_seq: 0,
+    };
+    window.GOUP_STATE_JSON = JSON.stringify(window.GOUP_STATE);
+    window.GOUP_HUD_JSON = "";
+
+    function syncBridge() {
+      window.GOUP_STATE_JSON = JSON.stringify(window.GOUP_STATE);
+    }
+
+    function getVoterId() {
+      let id = localStorage.getItem("goup_rl_voter_id");
+      if (!id) {
+        id = (crypto.randomUUID ? crypto.randomUUID() : "v_" + Math.random().toString(36).slice(2) + Date.now());
+        localStorage.setItem("goup_rl_voter_id", id);
+      }
+      return id;
+    }
+
+    let voteCounts = { model_1: 0, model_2: 0, model_3: 0, model_4: 0 };
+    let myVote = localStorage.getItem("goup_rl_my_vote") || null;
+    let votingBusy = false;
+
+    async function fetchVotes() {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_vote_counts`, {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${SUPABASE_KEY}`,
+            "Content-Type": "application/json",
+          },
+          body: "{}",
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        const next = { model_1: 0, model_2: 0, model_3: 0, model_4: 0 };
+        for (const r of rows) {
+          if (r.model_id in next) next[r.model_id] = Number(r.votes) || 0;
+        }
+        voteCounts = next;
+        document.getElementById("syncStatus").textContent = "Global Votes Synced";
+        renderModels();
+      } catch (err) {
+        document.getElementById("syncStatus").textContent = "Vote sync offline";
+      }
+    }
+
+    async function castVote(modelId) {
+      if (votingBusy) return;
+      votingBusy = true;
+      document.getElementById("voteHint").textContent = "Saving star...";
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/cast_vote`, {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${SUPABASE_KEY}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ p_voter_id: getVoterId(), p_model_id: modelId }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        const next = { model_1: 0, model_2: 0, model_3: 0, model_4: 0 };
+        for (const r of rows) {
+          if (r.model_id in next) next[r.model_id] = Number(r.votes) || 0;
+        }
+        voteCounts = next;
+        myVote = modelId;
+        localStorage.setItem("goup_rl_my_vote", modelId);
+        document.getElementById("voteHint").textContent = "1 star per person (switchable)";
+        document.getElementById("syncStatus").textContent = "Vote saved!";
+      } catch (err) {
+        document.getElementById("voteHint").textContent = "Vote failed — retry";
+      } finally {
+        votingBusy = false;
+        renderModels();
+      }
+    }
+
+    function renderModels() {
+      const container = document.getElementById("modelList");
+      container.innerHTML = "";
+      for (const m of MODELS) {
+        const card = document.createElement("div");
+        card.className = "model-card" + (window.GOUP_STATE.model === m.id ? " active" : "");
+        card.onclick = () => {
+          window.GOUP_STATE.model = m.id;
+          syncBridge();
+          document.getElementById("liveModelLabel").textContent = m.name;
+          renderModels();
+        };
+
+        const info = document.createElement("div");
+        info.className = "model-info";
+        info.innerHTML = `<div class="model-name">${m.name}</div><div class="model-meta">${m.meta}</div>`;
+
+        const starred = myVote === m.id;
+        const btn = document.createElement("button");
+        btn.className = "star-btn" + (starred ? " starred" : "");
+        btn.disabled = votingBusy;
+        btn.innerHTML = `${starred ? "★" : "☆"} <span>${voteCounts[m.id] ?? 0}</span>`;
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          castVote(m.id);
+        };
+
+        card.appendChild(info);
+        card.appendChild(btn);
+        container.appendChild(card);
+      }
+    }
+
+    function renderStages() {
+      const grid = document.getElementById("stageGrid");
+      grid.innerHTML = "";
+      for (const s of STAGES) {
+        const pill = document.createElement("div");
+        pill.className = "pill" + (window.GOUP_STATE.stage === s.id ? " active" : "");
+        pill.textContent = s.label;
+        pill.onclick = () => {
+          window.GOUP_STATE.stage = s.id;
+          syncBridge();
+          document.getElementById("liveStageLabel").textContent = s.label;
+          renderStages();
+        };
+        grid.appendChild(pill);
+      }
+    }
+
+    function renderAvatars() {
+      const grid = document.getElementById("avatarGrid");
+      grid.innerHTML = "";
+      for (const a of AVATARS) {
+        const btn = document.createElement("div");
+        btn.className = "avatar-btn" + (window.GOUP_STATE.character === a.id ? " active" : "");
+        btn.innerHTML = `<div class="avatar-dot" style="background:${a.bg}">${a.emoji}</div><span>${a.label}</span>`;
+        btn.onclick = () => {
+          window.GOUP_STATE.character = a.id;
+          syncBridge();
+          renderAvatars();
+        };
+        grid.appendChild(btn);
+      }
+    }
+
+    function renderBackgrounds() {
+      const row = document.getElementById("bgSwatches");
+      row.innerHTML = "";
+      for (const b of BACKGROUNDS) {
+        const sw = document.createElement("div");
+        sw.className = "swatch" + (window.GOUP_STATE.background === b.id ? " active" : "");
+        sw.style.background = b.color;
+        sw.title = b.id;
+        sw.onclick = () => {
+          window.GOUP_STATE.background = b.id;
+          syncBridge();
+          renderBackgrounds();
+        };
+        row.appendChild(sw);
+      }
+    }
+
+    document.getElementById("restartBtn").onclick = () => {
+      window.GOUP_STATE.reset_seq += 1;
+      syncBridge();
+    };
+    document.getElementById("pauseBtn").onclick = (e) => {
+      window.GOUP_STATE.paused = !window.GOUP_STATE.paused;
+      e.currentTarget.textContent = window.GOUP_STATE.paused ? "▶ Resume" : "⏸ Pause";
+      e.currentTarget.classList.toggle("active", window.GOUP_STATE.paused);
+      syncBridge();
+    };
+    document.getElementById("speedBtn").onclick = (e) => {
+      window.GOUP_STATE.speed = window.GOUP_STATE.speed === 1 ? 2 : 1;
+      e.currentTarget.textContent = `⚡ ${window.GOUP_STATE.speed}x`;
+      e.currentTarget.classList.toggle("active", window.GOUP_STATE.speed === 2);
+      syncBridge();
+    };
+
+    setInterval(() => {
+      if (!window.GOUP_HUD_JSON) return;
+      try {
+        const hud = JSON.parse(window.GOUP_HUD_JSON);
+        document.getElementById("statPlatforms").textContent = hud.platforms ?? 0;
+        document.getElementById("statReward").textContent = hud.reward ?? "0.0";
+        document.getElementById("statSteps").textContent = hud.steps ?? 0;
+      } catch (_) {}
+    }, 120);
+
+    renderModels();
+    renderStages();
+    renderAvatars();
+    renderBackgrounds();
+    fetchVotes();
+    setInterval(fetchVotes, 15000);
+  </script>
+</body>
+</html>
