@@ -6,14 +6,26 @@ A Custom Reinforcement Learning Environment Where a DQN Agent Learns to Autonomo
 
 <p align="center">
 
+[![Live AI Arena](https://img.shields.io/badge/Live_AI_Arena-GitHub_Pages-brightgreen?style=for-the-badge&logo=github)](https://keshav-26-2004.github.io/GoUp-RL/)
+[![Play Classic Game](https://img.shields.io/badge/Play_Classic_Game-GoUp--Deploy-blue?style=for-the-badge&logo=github)](https://keshav-26-2004.github.io/GoUp-Deploy/)
+[![Classic Repo](https://img.shields.io/badge/Original_Game-GOUP-purple?style=for-the-badge&logo=github)](https://github.com/KESHAV-26-2004/GOUP)
+
+</p>
+
+<p align="center">
+
 ![Python](https://img.shields.io/badge/Language-Python-blue)
 ![Pygame](https://img.shields.io/badge/Game-Pygame-green)
 ![PyTorch](https://img.shields.io/badge/AI-PyTorch-red)
 ![RL](https://img.shields.io/badge/Method-Deep%20Q--Learning-purple)
 ![Environment](https://img.shields.io/badge/Environment-Custom%20RL-orange)
+![Platform](https://img.shields.io/badge/Platform-PC%20%7C%20Web-lightgrey)
 ![Status](https://img.shields.io/badge/Status-Trained%20Agent-success)
 
 </p>
+
+* 🌐 **Live AI Arena (Browser):** [https://keshav-26-2004.github.io/GoUp-RL/](https://keshav-26-2004.github.io/GoUp-RL/) — Switch between 4 trained DQN models, 6 environment stages, 4 characters, 7 backgrounds, and star-vote for the best agent globally.
+* 🎮 **Play Classic Game (Manual):** [https://keshav-26-2004.github.io/GoUp-Deploy/](https://keshav-26-2004.github.io/GoUp-Deploy/)
 
 ---
 
@@ -41,8 +53,10 @@ The complete game engine, environment, and AI training pipeline are developed fr
 # 🎮 AI Gameplay Demo
 
 <p align="center">
-https://github.com/user-attachments/assets/e3d7c148-16e2-41f9-b8b5-45efd3c75ca5
+<img src="demo/gameplay.gif" width="900">
 </p>
+
+📥 **[Download Full Gameplay Video](demo/gameplay.mp4)**
 
 The trained agent can autonomously control the player and navigate through randomly generated platform layouts.
 
@@ -219,34 +233,37 @@ Training pipeline records:
 
 ```
 GoUp-RL/
-
 │
-├── assets/
-│   └── Game resources
+├── .github/workflows/
+│   └── deploy.yml          # Auto-build Pygbag + deploy AI Arena to GitHub Pages
 │
-├── models/
-│   └── GoUp_DQN_Model.pt
+├── assets/                 # Game sprites, backgrounds, terrain, traps
+├── site/                   # Web AI Arena UI (sidebar, controls, Supabase voting)
+├── web/                    # Pygbag WebAssembly entrypoint & pure-NumPy DQN inference
+│   ├── main.py
+│   ├── dqn_inference.py
+│   └── models_json/        # Exported lightweight policy weights (4 models)
 │
+├── training_runs/model/    # Saved PyTorch checkpoints & metrics
 ├── demo/
-│   └── gameplay.mp4
+│   ├── gameplay.gif        # Gameplay preview GIF
+│   └── gameplay.mp4        # Full gameplay video
 │
-├── dqn_agent.py
-│
-├── train_dqn.py
-│
-├── play_model.py
-│
-├── main.py
+├── dqn_agent.py            # DQN network, replay buffer & agent
+├── train_dqn.py            # Single-env training pipeline
+├── multi_dqn.py            # Multi-env training pipeline
+├── play_model.py           # Run trained PyTorch model locally
+├── export_weights.py       # Export .pt policies to JSON for web inference
+├── main.py                 # Original playable Pygame game
 │
 ├── rl_env_stage_1.py
 ├── rl_env_stage_2.py
-├── rl_env_stage_3.py
-├── rl_env_stage_4.py
 ├── rl_env_stage_22.py
+├── rl_env_stage_3.py
 ├── rl_env_stage_33.py
+├── rl_env_stage_4.py
 │
 ├── requirements.txt
-│
 └── README.md
 ```
 
@@ -254,9 +271,11 @@ GoUp-RL/
 
 # 🚀 Running The Project
 
-## Install Dependencies
+## Clone & Install Dependencies
 
 ```bash
+git clone https://github.com/KESHAV-26-2004/GoUp-RL.git
+cd GoUp-RL
 pip install -r requirements.txt
 ```
 
@@ -343,10 +362,12 @@ Training supports:
 
 # 👨‍💻 Author
 
-**Keshav**
+**Keshav Verma**  
+B.Tech Computer Science Engineering — Bennett University  
 
-B.Tech Computer Science Engineering
-Bennett University
+🌐 Portfolio: [keshav-developer.vercel.app](https://keshav-developer.vercel.app/)  
+🔗 LinkedIn: [linkedin.com/in/keshav262004](https://www.linkedin.com/in/keshav262004)  
+💻 GitHub: [@KESHAV-26-2004](https://github.com/KESHAV-26-2004)
 
 ---
 
