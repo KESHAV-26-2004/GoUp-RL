@@ -28,11 +28,11 @@
   },
   {
     "id": "model_4",
-    "name": "Stage222-2700ep",
-    "meta": "2,700 ep \u2022 Stage 222 (10,000 max steps)",
+    "name": "Stage222-2668ep",
+    "meta": "2,668 ep \u2022 Stage 222 (10,000 max steps)",
     "extra": {
-      "episode": 2645,
-      "best_eval_reward": 20833.520000000153
+      "episode": 2668,
+      "best_eval_reward": 3975.501999999775
     }
   }
 ]

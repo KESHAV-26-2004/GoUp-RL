@@ -179,7 +179,7 @@
     }
     .controls {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
     }
     .ctrl-btn {
@@ -286,6 +286,7 @@
       <button class="ctrl-btn" id="restartBtn">↻ Restart</button>
       <button class="ctrl-btn" id="pauseBtn">⏸ Pause</button>
       <button class="ctrl-btn" id="speedBtn">⚡ 1x</button>
+      <button class="ctrl-btn active" id="soundBtn">🔊 Sound</button>
     </div>
 
     <div class="stats-box">
@@ -299,7 +300,7 @@
     <div class="topbar">
       <div>
         <span class="live-dot"></span>
-        <strong id="liveModelLabel">Stage222-2645ep</strong> •
+        <strong id="liveModelLabel">Stage222-2668ep</strong> •
         <span id="liveStageLabel">Stage 22</span>
       </div>
       <div id="syncStatus" style="color:#94a3b8; font-size:12px;">Syncing votes...</div>
@@ -315,7 +316,7 @@
       { id: "model_1", name: "Stage22-2175ep", meta: "2,175 ep • Stage 22 (800 steps)" },
       { id: "model_2", name: "Stage22-2425ep-Old", meta: "2,425 ep • Stage 22 (800 steps)" },
       { id: "model_3", name: "Stage22-2425ep-SideFix", meta: "2,425 ep • Stage 22 (2,000 steps)" },
-      { id: "model_4", name: "Stage222-2645ep", meta: "2,645 ep • Stage 222 (10,000 steps)" },
+      { id: "model_4", name: "Stage222-2668ep", meta: "2,668 ep • Stage 222 (10,000 steps)" },
     ];
 
     const STAGES = [
@@ -532,13 +533,60 @@
       syncBridge();
     };
 
+    let soundMuted = false;
+    let audioCtx = null;
+    let prevPlatforms = 0;
+    let prevStatus = "running";
+
+    function playTone(freq, duration, type = "sine", vol = 0.06) {
+      if (soundMuted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    document.getElementById("soundBtn").onclick = (e) => {
+      soundMuted = !soundMuted;
+      e.currentTarget.textContent = soundMuted ? "🔇 Muted" : "🔊 Sound";
+      e.currentTarget.classList.toggle("active", !soundMuted);
+      if (!soundMuted) playTone(520, 0.08, "triangle");
+    };
+
     setInterval(() => {
       if (!window.GOUP_HUD_JSON) return;
       try {
         const hud = JSON.parse(window.GOUP_HUD_JSON);
-        document.getElementById("statPlatforms").textContent = hud.platforms ?? 0;
+        const plats = hud.platforms ?? 0;
+        const status = hud.status ?? "running";
+        document.getElementById("statPlatforms").textContent = plats;
         document.getElementById("statReward").textContent = hud.reward ?? "0.0";
         document.getElementById("statSteps").textContent = hud.steps ?? 0;
+
+        if (plats > prevPlatforms) {
+          playTone(440 + Math.min(plats, 20) * 18, 0.09, "triangle", 0.05);
+        }
+        if (status !== prevStatus) {
+          if (status === "win") {
+            playTone(523, 0.12, "triangle", 0.07);
+            setTimeout(() => playTone(659, 0.12, "triangle", 0.07), 110);
+            setTimeout(() => playTone(784, 0.22, "triangle", 0.08), 220);
+          } else if (status === "fall" || status === "fire" || status === "timeout") {
+            playTone(220, 0.18, "sawtooth", 0.05);
+          }
+        }
+        prevPlatforms = plats;
+        prevStatus = status;
       } catch (_) {}
     }, 120);
 

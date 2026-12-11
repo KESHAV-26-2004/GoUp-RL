@@ -23,9 +23,9 @@ MODELS = [
     },
     {
         "id": "model_4",
-        "path": r"K:\PYTHON\Pygame\GO_UP_re_26\training_runs\stage222\best_train_model.pt",
-        "name": "Stage222-2700ep",
-        "meta": "2,700 ep • Stage 222 (10,000 max steps)",
+        "path": r"K:\PYTHON\Pygame\GO_UP_re_26\training_runs\stage222\latest_model.pt",
+        "name": "Stage222-2668ep",
+        "meta": "2,668 ep • Stage 222 (10,000 max steps)",
     },
 ]
 
