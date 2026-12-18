@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://keshav-26-2004.github.io/GoUp-RL/sitemap.xml

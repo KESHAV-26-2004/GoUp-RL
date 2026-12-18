@@ -7,6 +7,7 @@ A Custom Reinforcement Learning Environment Where a DQN Agent Learns to Autonomo
 <p align="center">
 
 [![Live AI Arena](https://img.shields.io/badge/Live_AI_Arena-GitHub_Pages-brightgreen?style=for-the-badge&logo=github)](https://keshav-26-2004.github.io/GoUp-RL/)
+[![Case Study](https://img.shields.io/badge/Case_Study-GoUp--RL-0ea5e9?style=for-the-badge&logo=vercel)](https://keshav-developer.vercel.app/projects/go-up-rl)
 [![Play Classic Game](https://img.shields.io/badge/Play_Classic_Game-GoUp--Deploy-blue?style=for-the-badge&logo=github)](https://keshav-26-2004.github.io/GoUp-Deploy/)
 [![Classic Repo](https://img.shields.io/badge/Original_Game-GOUP-purple?style=for-the-badge&logo=github)](https://github.com/KESHAV-26-2004/GOUP)
 
@@ -363,9 +364,11 @@ Training supports:
 # 👨‍💻 Author
 
 **Keshav Verma**  
-B.Tech Computer Science Engineering — Bennett University  
+Full-Stack Developer & AI Engineer — B.Tech CSE, Bennett University  
 
 🌐 Portfolio: [keshav-developer.vercel.app](https://keshav-developer.vercel.app/)  
+📖 Case Study (GoUp-RL): [keshav-developer.vercel.app/projects/go-up-rl](https://keshav-developer.vercel.app/projects/go-up-rl)  
+🎮 Case Study (GO UP Game): [keshav-developer.vercel.app/projects/go-up-game](https://keshav-developer.vercel.app/projects/go-up-game)  
 🔗 LinkedIn: [linkedin.com/in/keshav262004](https://www.linkedin.com/in/keshav262004)  
 💻 GitHub: [@KESHAV-26-2004](https://github.com/KESHAV-26-2004)
 

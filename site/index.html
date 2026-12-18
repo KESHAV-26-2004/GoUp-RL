@@ -3,7 +3,78 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GoUp-RL Arena — Live DQN Model Comparison</title>
+  <title>GoUp-RL Arena — Deep Q-Learning Platformer Agent | Keshav Verma</title>
+  <meta name="description" content="Watch and compare 4 Deep Q-Learning (DQN) agents autonomously play GO UP across 6 procedural vertical platformer stages in your browser. Built with Python, PyTorch, Pygame, and WebAssembly by Keshav Verma (Keshav), Bennett University." />
+  <meta name="keywords" content="GoUp-RL, Deep Q-Learning, DQN, Reinforcement Learning, Pygame RL, WebAssembly AI, Keshav Verma, Keshav, Bennett University, Full-Stack Developer, AI Engineer" />
+  <meta name="author" content="Keshav Verma" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="canonical" href="https://keshav-26-2004.github.io/GoUp-RL/" />
+
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="GoUp-RL Arena by Keshav Verma" />
+  <meta property="og:title" content="GoUp-RL Arena — Live DQN Model Comparison | Keshav Verma" />
+  <meta property="og:description" content="Switch between 4 trained DQN models, 6 stages, 4 avatars, and 7 backgrounds live at 60 FPS, and vote for the best trained agent." />
+  <meta property="og:url" content="https://keshav-26-2004.github.io/GoUp-RL/" />
+  <meta property="og:image" content="https://keshav-26-2004.github.io/GoUp-RL/og-preview.png" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="GoUp-RL Arena — Live DQN Model Comparison | Keshav Verma" />
+  <meta name="twitter:description" content="Watch 4 Deep Q-Learning agents play GO UP live in WebAssembly and vote for the most trained model. Built by Keshav Verma." />
+  <meta name="twitter:image" content="https://keshav-26-2004.github.io/GoUp-RL/og-preview.png" />
+
+  <!-- Schema.org JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://keshav-developer.vercel.app/#person",
+        "name": "Keshav Verma",
+        "alternateName": "Keshav",
+        "jobTitle": "Full-Stack Developer & AI Engineer",
+        "url": "https://keshav-developer.vercel.app/",
+        "alumniOf": {
+          "@type": "CollegeOrUniversity",
+          "name": "Bennett University"
+        },
+        "sameAs": [
+          "https://keshav-developer.vercel.app/",
+          "https://github.com/KESHAV-26-2004",
+          "https://www.linkedin.com/in/keshav262004",
+          "https://vannimed.vercel.app/"
+        ]
+      },
+      {
+        "@type": "WebApplication",
+        "name": "GoUp-RL Arena",
+        "url": "https://keshav-26-2004.github.io/GoUp-RL/",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web Browser",
+        "description": "Interactive Deep Q-Learning (DQN) vertical platformer arena comparing 4 trained PyTorch models across 6 procedural stages in WebAssembly.",
+        "image": "https://keshav-26-2004.github.io/GoUp-RL/og-preview.png",
+        "author": { "@id": "https://keshav-developer.vercel.app/#person" },
+        "creator": { "@id": "https://keshav-developer.vercel.app/#person" },
+        "codeRepository": "https://github.com/KESHAV-26-2004/GoUp-RL"
+      }
+    ]
+  }
+  </script>
+
+  <!-- Google Analytics 4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-Y7CJFXPG23"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-Y7CJFXPG23');
+  </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -241,11 +312,35 @@
       border: 1px solid #334155;
       border-radius: 12px;
       background: #020617;
+      min-height: 0;
+    }
+    .seo-footer {
+      flex-shrink: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px 14px;
+      padding: 6px 10px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      font-size: 12px;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+    .seo-footer a {
+      color: #38bdf8;
+      text-decoration: none;
+    }
+    .seo-footer a:hover {
+      text-decoration: underline;
     }
     @media (max-width: 900px) {
-      body { flex-direction: column; height: auto; overflow: auto; }
-      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid #1e293b; }
-      .game-frame { min-height: 520px; }
+      body { flex-direction: column; height: auto; overflow-y: auto; overflow-x: hidden; }
+      .sidebar { width: 100%; min-width: 0; border-right: none; border-bottom: 1px solid #1e293b; }
+      .viewport { padding: 10px; }
+      .game-frame { min-height: 460px; }
     }
   </style>
 </head>
@@ -305,8 +400,35 @@
       </div>
       <div id="syncStatus" style="color:#94a3b8; font-size:12px;">Syncing votes...</div>
     </div>
-    <iframe class="game-frame" id="gameFrame" src="./game/index.html" allow="autoplay"></iframe>
+    <iframe class="game-frame" id="gameFrame" src="./game/index.html" title="GoUp-RL Arena Live Game" allow="autoplay"></iframe>
+    <footer class="seo-footer">
+      <span><strong>GoUp-RL</strong> by <a href="https://keshav-developer.vercel.app/" rel="noopener noreferrer">Keshav Verma</a> (Bennett University)</span>
+      <a href="https://keshav-developer.vercel.app/projects/go-up-rl" rel="noopener noreferrer">RL Case Study</a>
+      <a href="https://keshav-developer.vercel.app/projects/go-up-game" rel="noopener noreferrer">GO UP Case Study</a>
+      <a href="https://github.com/KESHAV-26-2004/GoUp-RL" rel="noopener noreferrer">GoUp-RL Repo</a>
+      <a href="https://keshav-26-2004.github.io/GoUp-Deploy/" rel="noopener noreferrer">Play Human Game</a>
+      <a href="https://github.com/KESHAV-26-2004" rel="noopener noreferrer">GitHub</a>
+      <a href="https://www.linkedin.com/in/keshav262004" rel="noopener noreferrer">LinkedIn</a>
+      <a href="https://vannimed.vercel.app/" rel="noopener noreferrer">VaaniMed</a>
+    </footer>
   </main>
+
+  <noscript>
+    <section style="max-width:860px;margin:24px auto;padding:16px;background:#0f172a;color:#e2e8f0;border-radius:8px;">
+      <h1>GoUp-RL Arena — Deep Q-Learning Platformer Agent</h1>
+      <p>
+        <strong>GoUp-RL</strong> is a custom reinforcement learning platformer built with Python, PyTorch, Pygame, and WebAssembly
+        by <a href="https://keshav-developer.vercel.app/" rel="noopener noreferrer">Keshav Verma</a> (Keshav),
+        Full-Stack Developer &amp; AI Engineer at Bennett University.
+      </p>
+      <p>
+        Compare 4 trained DQN models across 6 procedural stages, switch avatars and backgrounds live, and vote for the best agent.
+        Read the <a href="https://keshav-developer.vercel.app/projects/go-up-rl" rel="noopener noreferrer">GoUp-RL Case Study</a>,
+        the <a href="https://keshav-developer.vercel.app/projects/go-up-game" rel="noopener noreferrer">GO UP Game Case Study</a>,
+        or view the source on <a href="https://github.com/KESHAV-26-2004/GoUp-RL" rel="noopener noreferrer">GitHub</a>.
+      </p>
+    </section>
+  </noscript>
 
   <script>
     const SUPABASE_URL = "https://kiduupulvhhepbjsmcsx.supabase.co";
